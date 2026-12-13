@@ -239,13 +239,18 @@
       outline: none;
     }
 
+    .password-display.is-empty,
+    .password-display.is-masked {
+      user-select: none;
+      cursor: default;
+    }
+
     .password-display.is-empty {
       color: var(--text-muted);
       font-family: inherit;
       font-size: 14px;
       font-weight: 400;
       letter-spacing: normal;
-      user-select: none;
     }
 
     .tok-letter {
@@ -1035,6 +1040,7 @@
 
         if (!currentPassword) {
           passwordDisplay.classList.add('is-empty');
+          passwordDisplay.classList.remove('is-masked');
           passwordDisplay.textContent = '请至少启用一种字符类型以生成密码';
           charCountHint.textContent = '0 位';
           return;
@@ -1044,12 +1050,15 @@
         charCountHint.textContent = currentPassword.length + ' 位';
 
         if (isMasked) {
+          passwordDisplay.classList.add('is-masked');
           var maskedSpan = document.createElement('span');
           maskedSpan.className = 'tok-masked';
           maskedSpan.textContent = new Array(currentPassword.length + 1).join('•');
           passwordDisplay.appendChild(maskedSpan);
           return;
         }
+
+        passwordDisplay.classList.remove('is-masked');
 
         for (var i = 0; i < currentPassword.length; i++) {
           var ch = currentPassword.charAt(i);
@@ -1234,6 +1243,25 @@
       });
 
       passwordDisplay.addEventListener('click', selectPasswordDisplay);
+      document.addEventListener('copy', function(event) {
+        if (!currentPassword || isMasked || !window.getSelection) {
+          return;
+        }
+        var selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0) {
+          return;
+        }
+        var anchorInside = selection.anchorNode === passwordDisplay || passwordDisplay.contains(selection.anchorNode);
+        var focusInside = selection.focusNode === passwordDisplay || passwordDisplay.contains(selection.focusNode);
+        if (!anchorInside && !focusInside) {
+          return;
+        }
+        var plainText = (anchorInside && focusInside ? selection.toString() : '') || currentPassword;
+        if (event.clipboardData && typeof event.clipboardData.setData === 'function') {
+          event.preventDefault();
+          event.clipboardData.setData('text/plain', plainText);
+        }
+      });
       generateBtn.addEventListener('click', outputGeneratedPassword);
       copyBtn.addEventListener('click', copyPassword);
       toggleVisBtn.addEventListener('click', toggleVisibility);
