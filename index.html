@@ -1,25 +1,300 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:;">
   <title>安全的密码生成器</title>
-  <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #1f2937;
+      background-color: #f3f4f6;
+    }
+
     .container {
-      margin: 30px;
-      max-width: 600px;
+      margin: 0 auto;
+      max-width: 640px;
     }
 
-    .form-container {
-      background-color: #F8F8F8;
-      border: 1px #F0F0F0 solid;
-      padding: 10px;
-      margin-bottom: 20px;
+    h1 {
+      margin: 0 0 16px;
+      font-size: 26px;
+      font-weight: 700;
+      color: #111827;
     }
 
-    .unsupported-browser-alert {
-      display: none;
+    .alert {
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+    }
+
+    .alert p {
+      margin: 0;
+    }
+
+    .alert-info {
+      background-color: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .alert-danger {
+      background-color: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .alert-warning {
+      background-color: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #374151;
+    }
+
+    .password-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .password-input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+    }
+
+    .password-input {
+      width: 100%;
+      padding: 10px 44px 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #111827;
+      background-color: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .password-input:focus {
+      border-color: #2563eb;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .toggle-visibility-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+
+    .toggle-visibility-btn:hover {
+      color: #111827;
+      background-color: #e5e7eb;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #1f2937;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: #f9fafb;
+      border-color: #9ca3af;
+    }
+
+    .btn:active {
+      background-color: #f3f4f6;
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .btn-success {
+      background-color: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background-color: #047857;
+      border-color: #047857;
+    }
+
+    .strength-bar-wrap {
+      margin-top: 10px;
+    }
+
+    .strength-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+
+    .strength-track {
+      width: 100%;
+      height: 6px;
+      background-color: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .length-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .length-slider {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .length-select {
+      width: 84px;
+      padding: 6px 8px;
+      font-size: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background-color: #ffffff;
+      color: #111827;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 400;
+      cursor: pointer;
+      user-select: none;
+      color: #1f2937;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .checkbox-hint {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid #e5e7eb;
+      margin: 16px 0;
+    }
+
+    .security-footer {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 560px) {
+      .password-row {
+        flex-wrap: wrap;
+      }
+
+      .password-input-wrap {
+        flex-basis: 100%;
+      }
+
+      .password-row .btn {
+        flex: 1;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -27,158 +302,398 @@
 <body>
   <div class="container">
     <h1>安全的密码生成器</h1>
+
     <noscript>
-      <div class="alert alert-danger"><span class="glyphicon glyphicon-warning-sign"></span> <strong>等等</strong> 目前看起來你禁用了JavaScript功能。不幸的是，如果不启用它，这个工具就不能使用。</div>
+      <div class="alert alert-danger">
+        <strong>等等：</strong>目前看起来你禁用了 JavaScript 功能。如果不启用它，这个工具就无法在本地生成密码。
+      </div>
     </noscript>
-    <div class="alert alert-danger unsupported-browser-alert" id="unsupported-browser-alert">
+
+    <div class="alert alert-danger hidden" id="unsupported-browser-alert" role="alert">
       <p>
-        <span class="glyphicon glyphicon-warning-sign"></span> <strong>等一下</strong> 看来你似乎正在使用一个<em>不支持的浏览器</em> (可能是Internet
-        Explorer吧...) 不幸的是, 除非进行浏览器升级否则这个工具无法使用，抱歉造成不便。
+        <strong>不支持的浏览器：</strong>当前浏览器缺少安全的随机数生成器（Web Crypto API <code>crypto.getRandomValues</code>），请升级到现代浏览器后使用。
       </p>
     </div>
+
     <div class="alert alert-info" role="alert">
-      <p>利用这个在线工具来生成安全而随机的密码。可使用的字符组都是方便使用者 -没有不明确难辨的字符如： i, l, 1, o, 0, 等等. 密码生成器是在客户端所完成，这表示没人可以取用你在此所生成的密码。 </p>
+      <p>
+        本工具完全在浏览器本地使用密码学安全随机数生成器（<code>crypto.getRandomValues</code>）运行，无任何外部脚本或网络请求。每次生成均会确保<strong>包含所有已勾选的字符类型</strong>，并经过随机洗牌以消除位置规律。
+      </p>
     </div>
-    <div class="form-container clearfix ">
+
+    <div class="alert alert-warning hidden" id="validation-alert" role="alert">
+      <p id="validation-message"></p>
+    </div>
+
+    <div class="card">
       <div class="form-group">
-        <label>安全的密码:</label>
-        <div class="input-group">
-          <input type="text" class="form-control" id="password-input" onclick="this.focus();this.select()" readonly>
-          <span class="input-group-btn">
-            <button class="btn btn-default" id="generate-password-button" type="button">
-              <span class="glyphicon glyphicon-refresh"></span>
-              再生成另一个密码
-            </button>
-          </span>
+        <label class="field-label" for="password-input">安全的密码:</label>
+        <div class="password-row">
+          <div class="password-input-wrap">
+            <input type="text" class="password-input" id="password-input" readonly aria-label="生成的安全密码">
+            <button type="button" class="toggle-visibility-btn" id="toggle-visibility-btn" aria-label="切换密码显示状态">隐藏</button>
+          </div>
+          <button class="btn btn-primary" id="copy-password-button" type="button">复制密码</button>
+          <button class="btn" id="generate-password-button" type="button">再生成另一个</button>
+        </div>
+
+        <div class="strength-bar-wrap">
+          <div class="strength-meta">
+            <span id="strength-label">密码强度: 计算中...</span>
+            <span id="entropy-label"></span>
+          </div>
+          <div class="strength-track">
+            <div class="strength-fill" id="strength-fill"></div>
+          </div>
         </div>
       </div>
+
       <div class="form-group">
-        <label>密码长度:</label>
-        <select id="password-length" class="form-control">
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-          <option value="11">11</option>
-          <option value="12">12</option>
-          <option value="13">13</option>
-          <option value="14">14</option>
-          <option value="15">15</option>
-          <option value="16">16</option>
-          <option value="17">17</option>
-          <option value="18">18</option>
-          <option value="19">19</option>
-          <option value="20"selected>20</option>
-          <option value="21">21</option>
-          <option value="22">22</option>
-          <option value="23">23</option>
-          <option value="24">24</option>
-          <option value="25">25</option>
-          <option value="26">26</option>
-          <option value="27">27</option>
-          <option value="28">28</option>
-          <option value="29">29</option>
-          <option value="30">30</option>
-          <option value="31">31</option>
-          <option value="32">32</option>
-        </select>
+        <label class="field-label" for="password-length">密码长度: <span id="length-display">20</span> 位</label>
+        <div class="length-controls">
+          <input type="range" class="length-slider" id="password-length-range" min="6" max="64" value="20" aria-label="密码长度滑块">
+          <select id="password-length" class="length-select" aria-label="密码长度选择"></select>
+        </div>
       </div>
-      <div class="form-group collapse in" id="advancedOptions" aria-expanded="true">
-        <label>
-          <input type="checkbox" id="include-uppercase-chars-checkbox" checked> 英文大写
-        </label>
-        <label>
-          <input type="checkbox" id="include-lowercase-chars-checkbox" checked> 英文小写
-        </label>
-        <label>
-          <input type="checkbox" id="include-numbers-checkbox" checked> 阿拉伯数字
-        </label>
-        <label>
-          <input type="checkbox" id="include-special-chars-checkbox"> 特殊符号
+
+      <hr class="divider">
+
+      <div class="form-group" id="advancedOptions">
+        <span class="field-label">字符类型（每种勾选类型至少包含 1 个字符）:</span>
+        <div class="options-grid">
+          <label class="checkbox-label">
+            <input type="checkbox" id="include-uppercase-chars-checkbox" checked>
+            <span>英文大写 <span class="checkbox-hint">(A-Z)</span></span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="include-lowercase-chars-checkbox" checked>
+            <span>英文小写 <span class="checkbox-hint">(a-z)</span></span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="include-numbers-checkbox" checked>
+            <span>阿拉伯数字 <span class="checkbox-hint">(0-9)</span></span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="include-special-chars-checkbox" checked>
+            <span>特殊符号 <span class="checkbox-hint">(_.!@#$%&amp;*?)</span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="exclude-ambiguous-checkbox" checked>
+          <span>排除易混淆字符 <span class="checkbox-hint">(如 i, l, 1, I, L, o, 0, O)</span></span>
         </label>
       </div>
     </div>
+
+    <div class="security-footer">
+      安全说明：采用 32 位无偏拒绝采样（Rejection Sampling）与 Fisher-Yates 安全洗牌算法，不使用 <code>Math.random()</code>；页面已配置严格内容安全策略（CSP），禁止对外发起任何网络连接。
+    </div>
   </div>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
   <script>
-    var passwordGenerator = (function() {
-      var generateRandomNum = function(max) {
-        var crypto = window.crypto || window.msCrypto;
-        if (!crypto) {
-          throw new Error('Unsupported browser.');
-        }
-        // http://stackoverflow.com/a/18230432
-        var array = new Uint8Array(1);
-        crypto.getRandomValues(array);
-        var range = max + 1;
-        var max_range = 256;
-        if (array[0] >= Math.floor(max_range / range) * range)
-          return generateRandomNum(max);
-        return (array[0] % range);
-      };
-      var generatePassword = function(options) {
-        var uppercase = "ABCDEFGHJKMNPQRSTUVWXYZ";
-        var lowercase = "abcdefghjkmnpqrstuvwxyz";
-        var numbers = "23456789";
-        var special = "_.!@#$%&*?";
-        var candidates = '';
-        if (options.includeUppercaseChars) {
-          candidates += uppercase;
-        }
-        if (options.includeLowercaseChars) {
-          candidates += lowercase;
-        }
-        if (options.includeNumbers) {
-          candidates += numbers;
-        }
-        if (options.includeSpecialChars) {
-          candidates += special;
-        }
-        var password = "";
-        for (var i = 0; i < options.passwordLength; i++) {
-          var randomNum = generateRandomNum(candidates.length);
-          password += candidates.substring(randomNum, randomNum + 1);
-        }
-        return password;
-      };
-      return {
-        generatePassword: generatePassword
-      };
-    })();
     (function() {
       'use strict';
-      function getOptions() {
+
+      var CHARSETS = {
+        uppercaseAll: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+        uppercaseClear: 'ABCDEFGHJKMNPQRSTUVWXYZ',
+        lowercaseAll: 'abcdefghijklmnopqrstuvwxyz',
+        lowercaseClear: 'abcdefghjkmnpqrstuvwxyz',
+        numbersAll: '0123456789',
+        numbersClear: '23456789',
+        special: '_.!@#$%&*?'
+      };
+
+      function getCrypto() {
+        var cryptoObj = window.crypto || window.msCrypto;
+        if (!cryptoObj || typeof cryptoObj.getRandomValues !== 'function') {
+          throw new Error('Unsupported browser.');
+        }
+        return cryptoObj;
+      }
+
+      // Unbiased cryptographically secure random integer in [0, maxExclusive - 1]
+      function randomInt(maxExclusive) {
+        if (!Number.isInteger(maxExclusive) || maxExclusive <= 0 || maxExclusive > 0x100000000) {
+          throw new Error('Invalid random range.');
+        }
+        var cryptoObj = getCrypto();
+        var limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+        var buf = new Uint32Array(1);
+        do {
+          cryptoObj.getRandomValues(buf);
+        } while (buf[0] >= limit);
+        return buf[0] % maxExclusive;
+      }
+
+      function shuffleArray(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = randomInt(i + 1);
+          var tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function getSelectedPools(options) {
+        var pools = [];
+        if (options.includeUppercaseChars) {
+          pools.push(options.excludeAmbiguous ? CHARSETS.uppercaseClear : CHARSETS.uppercaseAll);
+        }
+        if (options.includeLowercaseChars) {
+          pools.push(options.excludeAmbiguous ? CHARSETS.lowercaseClear : CHARSETS.lowercaseAll);
+        }
+        if (options.includeNumbers) {
+          pools.push(options.excludeAmbiguous ? CHARSETS.numbersClear : CHARSETS.numbersAll);
+        }
+        if (options.includeSpecialChars) {
+          pools.push(CHARSETS.special);
+        }
+        return pools;
+      }
+
+      function generatePassword(options) {
+        var pools = getSelectedPools(options);
+        if (pools.length === 0) {
+          return { password: '', poolSize: 0 };
+        }
+
+        var length = parseInt(options.passwordLength, 10);
+        if (isNaN(length) || length < pools.length) {
+          length = pools.length;
+        }
+
+        var combinedPool = pools.join('');
+        var chars = [];
+
+        // Guarantee at least one character from every selected character set
+        for (var i = 0; i < pools.length; i++) {
+          var pool = pools[i];
+          chars.push(pool.charAt(randomInt(pool.length)));
+        }
+
+        // Fill the remaining positions uniformly from the combined pool
+        for (var j = pools.length; j < length; j++) {
+          chars.push(combinedPool.charAt(randomInt(combinedPool.length)));
+        }
+
+        // Cryptographically shuffle so guaranteed characters have no predictable positions
+        shuffleArray(chars);
+
         return {
-          passwordLength: $("#password-length").val(),
-          includeUppercaseChars: $("#include-uppercase-chars-checkbox").is(":checked"),
-          includeLowercaseChars: $("#include-lowercase-chars-checkbox").is(":checked"),
-          includeNumbers: $("#include-numbers-checkbox").is(":checked"),
-          includeSpecialChars: $("#include-special-chars-checkbox").is(":checked"),
+          password: chars.join(''),
+          poolSize: combinedPool.length
         };
       }
-      function outputGeneratedPassword() {
-        var password;
-        try {
-          password = passwordGenerator.generatePassword(getOptions());
-        } catch (error) {
-          $("#unsupported-browser-alert").show();
-          return;
+
+      var passwordInput = document.getElementById('password-input');
+      var lengthSelect = document.getElementById('password-length');
+      var lengthRange = document.getElementById('password-length-range');
+      var lengthDisplay = document.getElementById('length-display');
+      var uppercaseCb = document.getElementById('include-uppercase-chars-checkbox');
+      var lowercaseCb = document.getElementById('include-lowercase-chars-checkbox');
+      var numbersCb = document.getElementById('include-numbers-checkbox');
+      var specialCb = document.getElementById('include-special-chars-checkbox');
+      var excludeAmbiguousCb = document.getElementById('exclude-ambiguous-checkbox');
+      var generateBtn = document.getElementById('generate-password-button');
+      var copyBtn = document.getElementById('copy-password-button');
+      var toggleVisBtn = document.getElementById('toggle-visibility-btn');
+      var unsupportedAlert = document.getElementById('unsupported-browser-alert');
+      var validationAlert = document.getElementById('validation-alert');
+      var validationMsg = document.getElementById('validation-message');
+      var strengthLabel = document.getElementById('strength-label');
+      var entropyLabel = document.getElementById('entropy-label');
+      var strengthFill = document.getElementById('strength-fill');
+
+      var copyResetTimer = null;
+
+      function initLengthSelect() {
+        for (var len = 6; len <= 64; len++) {
+          var opt = document.createElement('option');
+          opt.value = String(len);
+          opt.textContent = String(len);
+          if (len === 20) {
+            opt.selected = true;
+          }
+          lengthSelect.appendChild(opt);
         }
-        if (password === '') {
-          alert("Whoops. You unselected all the options. I don't know what characters you want. Click on the button entitled \"Advanced Options\" and enable some options then try again. Nice one");
-          return;
-        }
-        $("#password-input").val(password);
       }
-      $(function() {
+
+      function getOptions() {
+        return {
+          passwordLength: parseInt(lengthSelect.value, 10),
+          includeUppercaseChars: uppercaseCb.checked,
+          includeLowercaseChars: lowercaseCb.checked,
+          includeNumbers: numbersCb.checked,
+          includeSpecialChars: specialCb.checked,
+          excludeAmbiguous: excludeAmbiguousCb.checked
+        };
+      }
+
+      function updateStrengthUI(length, poolSize) {
+        if (!poolSize || !length) {
+          strengthLabel.textContent = '密码强度: 无';
+          entropyLabel.textContent = '';
+          strengthFill.style.width = '0%';
+          strengthFill.style.backgroundColor = '#e5e7eb';
+          return;
+        }
+
+        var entropyBits = Math.round(length * (Math.log(poolSize) / Math.LN2));
+        var levelText;
+        var color;
+        var percent;
+
+        if (entropyBits < 50) {
+          levelText = '较弱（建议增加长度或字符类型）';
+          color = '#dc2626';
+          percent = 25;
+        } else if (entropyBits < 80) {
+          levelText = '中等';
+          color = '#d97706';
+          percent = 55;
+        } else if (entropyBits < 112) {
+          levelText = '强';
+          color = '#2563eb';
+          percent = 80;
+        } else {
+          levelText = '极强';
+          color = '#059669';
+          percent = 100;
+        }
+
+        strengthLabel.textContent = '密码强度: ' + levelText;
+        entropyLabel.textContent = '熵值约 ' + entropyBits + ' bits（字符池 ' + poolSize + ' 个）';
+        strengthFill.style.width = percent + '%';
+        strengthFill.style.backgroundColor = color;
+      }
+
+      function showValidationError(message) {
+        validationMsg.textContent = message;
+        validationAlert.classList.remove('hidden');
+      }
+
+      function clearValidationError() {
+        validationAlert.classList.add('hidden');
+        validationMsg.textContent = '';
+      }
+
+      function outputGeneratedPassword() {
+        var options = getOptions();
+        var result;
+
+        try {
+          result = generatePassword(options);
+        } catch (error) {
+          unsupportedAlert.classList.remove('hidden');
+          passwordInput.value = '';
+          updateStrengthUI(0, 0);
+          return;
+        }
+
+        if (result.password === '') {
+          passwordInput.value = '';
+          updateStrengthUI(0, 0);
+          showValidationError('请至少勾选一种字符类型（英文大写、英文小写、阿拉伯数字或特殊符号）。');
+          return;
+        }
+
+        clearValidationError();
+        passwordInput.value = result.password;
+        updateStrengthUI(result.password.length, result.poolSize);
+      }
+
+      function syncLength(newVal) {
+        var clamped = Math.max(6, Math.min(64, parseInt(newVal, 10) || 20));
+        lengthSelect.value = String(clamped);
+        lengthRange.value = String(clamped);
+        lengthDisplay.textContent = String(clamped);
         outputGeneratedPassword();
-        $("#generate-password-button").click(outputGeneratedPassword);
+      }
+
+      function setCopySuccessState() {
+        if (copyResetTimer) {
+          clearTimeout(copyResetTimer);
+        }
+        copyBtn.textContent = '已复制';
+        copyBtn.classList.remove('btn-primary');
+        copyBtn.classList.add('btn-success');
+        copyResetTimer = setTimeout(function() {
+          copyBtn.textContent = '复制密码';
+          copyBtn.classList.remove('btn-success');
+          copyBtn.classList.add('btn-primary');
+        }, 1800);
+      }
+
+      function copyPassword() {
+        var value = passwordInput.value;
+        if (!value) {
+          return;
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(value).then(setCopySuccessState, function() {
+            fallbackCopy();
+          });
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      function fallbackCopy() {
+        var prevType = passwordInput.type;
+        passwordInput.type = 'text';
+        passwordInput.focus();
+        passwordInput.select();
+        try {
+          if (document.execCommand('copy')) {
+            setCopySuccessState();
+          }
+        } finally {
+          passwordInput.type = prevType;
+        }
+      }
+
+      function toggleVisibility() {
+        if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          toggleVisBtn.textContent = '隐藏';
+        } else {
+          passwordInput.type = 'password';
+          toggleVisBtn.textContent = '显示';
+        }
+      }
+
+      initLengthSelect();
+
+      passwordInput.addEventListener('click', function() {
+        this.focus();
+        this.select();
       });
+
+      generateBtn.addEventListener('click', outputGeneratedPassword);
+      copyBtn.addEventListener('click', copyPassword);
+      toggleVisBtn.addEventListener('click', toggleVisibility);
+
+      lengthSelect.addEventListener('change', function() {
+        syncLength(this.value);
+      });
+      lengthRange.addEventListener('input', function() {
+        syncLength(this.value);
+      });
+
+      var checkboxes = [uppercaseCb, lowercaseCb, numbersCb, specialCb, excludeAmbiguousCb];
+      for (var i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', outputGeneratedPassword);
+      }
+
+      outputGeneratedPassword();
     })();
   </script>
 </body>
 
 </html>
-
