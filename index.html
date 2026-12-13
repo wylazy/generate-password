@@ -7,317 +7,704 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:;">
   <title>安全的密码生成器</title>
   <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-text: #ffffff;
+      --success: #047857;
+      --success-hover: #065f46;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --char-letter: #0f172a;
+      --char-digit: #1d4ed8;
+      --char-symbol: #b45309;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --radius-lg: 14px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --surface-hover: #334155;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #3b82f6;
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --accent-text: #ffffff;
+      --success: #059669;
+      --success-hover: #10b981;
+      --warning-bg: rgba(217, 119, 6, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.35);
+      --warning-text: #fcd34d;
+      --danger-bg: rgba(220, 38, 38, 0.15);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --danger-text: #fca5a5;
+      --char-letter: #f8fafc;
+      --char-digit: #60a5fa;
+      --char-symbol: #fbbf24;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
     body {
       margin: 0;
-      padding: 24px 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      color: #1f2937;
-      background-color: #f3f4f6;
+      min-height: 100vh;
+      padding: 36px 20px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
 
     .container {
       margin: 0 auto;
-      max-width: 640px;
+      max-width: 720px;
     }
 
-    h1 {
-      margin: 0 0 16px;
-      font-size: 26px;
+    /* Top Header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .header-copy {
+      min-width: 0;
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      font-size: clamp(1.5rem, 3vw, 1.875rem);
       font-weight: 700;
-      color: #111827;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-wrap: balance;
     }
 
+    .page-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 58ch;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Alerts */
     .alert {
       padding: 12px 16px;
-      margin-bottom: 16px;
-      border-radius: 6px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-md);
       border: 1px solid transparent;
-      font-size: 13.5px;
+      font-size: 14px;
     }
 
     .alert p {
       margin: 0;
     }
 
-    .alert-info {
-      background-color: #eff6ff;
-      border-color: #bfdbfe;
-      color: #1e40af;
-    }
-
     .alert-danger {
-      background-color: #fef2f2;
-      border-color: #fecaca;
-      color: #991b1b;
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
     }
 
     .alert-warning {
-      background-color: #fffbeb;
-      border-color: #fde68a;
-      color: #92400e;
+      background-color: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
     }
 
     .hidden {
       display: none !important;
     }
 
-    .card {
-      background-color: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 20px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    /* Main Workspace Surface */
+    .workspace-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
     }
 
-    .form-group {
-      margin-bottom: 18px;
+    .section-block + .section-block {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
     }
 
-    .form-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .field-label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: #374151;
-    }
-
-    .password-row {
+    .section-header {
       display: flex;
-      gap: 8px;
-      align-items: stretch;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
-    .password-input-wrap {
-      position: relative;
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .section-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Password Output Stage */
+    .output-stage {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 68px;
+      padding: 14px 16px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.15s ease;
+    }
+
+    .output-stage:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .password-display {
       flex: 1;
-      display: flex;
-    }
-
-    .password-input {
-      width: 100%;
-      padding: 10px 44px 10px 12px;
+      min-width: 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 16px;
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
       font-weight: 600;
-      letter-spacing: 0.03em;
-      color: #111827;
-      background-color: #f9fafb;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
+      line-height: 1.45;
+      letter-spacing: 0.04em;
+      word-break: break-all;
+      user-select: all;
+      cursor: text;
       outline: none;
     }
 
-    .password-input:focus {
-      border-color: #2563eb;
-      background-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    .password-display.is-empty {
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: normal;
+      user-select: none;
     }
 
-    .toggle-visibility-btn {
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
-      border: none;
-      color: #6b7280;
+    .tok-letter {
+      color: var(--char-letter);
+    }
+
+    .tok-digit {
+      color: var(--char-digit);
+    }
+
+    .tok-symbol {
+      color: var(--char-symbol);
+    }
+
+    .tok-masked {
+      color: var(--text-secondary);
+      letter-spacing: 0.14em;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      padding: 4px 6px;
-      font-size: 12px;
-      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .toggle-visibility-btn:hover {
-      color: #111827;
-      background-color: #e5e7eb;
+    .icon-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .output-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
+      gap: 8px;
+      min-height: 42px;
+      padding: 9px 18px;
+      font-family: inherit;
       font-size: 14px;
-      font-weight: 500;
-      border-radius: 6px;
-      border: 1px solid #d1d5db;
-      background-color: #ffffff;
-      color: #1f2937;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-primary);
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .btn:hover {
-      background-color: #f9fafb;
-      border-color: #9ca3af;
+      background-color: var(--surface-subtle);
     }
 
     .btn:active {
-      background-color: #f3f4f6;
+      transform: translateY(1px);
     }
 
     .btn-primary {
-      background-color: #2563eb;
-      border-color: #2563eb;
-      color: #ffffff;
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
     }
 
     .btn-primary:hover {
-      background-color: #1d4ed8;
-      border-color: #1d4ed8;
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
     }
 
     .btn-success {
-      background-color: #059669;
-      border-color: #059669;
-      color: #ffffff;
+      background-color: var(--success);
+      border-color: var(--success);
+      color: var(--accent-text);
     }
 
     .btn-success:hover {
-      background-color: #047857;
-      border-color: #047857;
+      background-color: var(--success-hover);
+      border-color: var(--success-hover);
     }
 
-    .strength-bar-wrap {
-      margin-top: 10px;
+    .btn-fill {
+      flex: 1;
     }
 
-    .strength-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12.5px;
-      color: #4b5563;
-      margin-bottom: 6px;
+    /* Strength Meter & Unboxed Metadata */
+    .strength-block {
+      margin-top: 16px;
     }
 
     .strength-track {
       width: 100%;
       height: 6px;
-      background-color: #e5e7eb;
+      background-color: var(--surface-subtle);
       border-radius: 999px;
       overflow: hidden;
+      margin-bottom: 10px;
     }
 
     .strength-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      transition: width 0.2s ease, background-color 0.2s ease;
+      transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
     }
 
-    .length-controls {
+    .strength-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .strength-state {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .meta-sep {
+      color: var(--text-muted);
+    }
+
+    .legend-row {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-letter {
+      color: var(--char-letter);
+      font-weight: 600;
+    }
+
+    .legend-digit {
+      color: var(--char-digit);
+      font-weight: 600;
+    }
+
+    .legend-symbol {
+      color: var(--char-symbol);
+      font-weight: 600;
+    }
+
+    /* Length Controls */
+    .length-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .length-value {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .preset-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background-color: var(--surface-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .preset-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      background-color: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .preset-btn.is-active {
+      background-color: var(--surface);
+      color: var(--text-primary);
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .length-slider-row {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
+    .stepper-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .stepper-btn:hover {
+      background-color: var(--surface-subtle);
+    }
+
     .length-slider {
       flex: 1;
+      height: 6px;
+      accent-color: var(--accent);
       cursor: pointer;
     }
 
     .length-select {
-      width: 84px;
-      padding: 6px 8px;
+      width: 78px;
+      min-height: 40px;
+      padding: 6px 10px;
+      font-family: inherit;
       font-size: 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      background-color: #ffffff;
-      color: #111827;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      cursor: pointer;
     }
 
+    /* Character Class Options Grid */
     .options-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px 16px;
+      gap: 10px;
     }
 
-    .checkbox-label {
+    .option-tile {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-weight: 400;
+      gap: 12px;
+      min-height: 54px;
+      padding: 10px 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
       cursor: pointer;
       user-select: none;
-      color: #1f2937;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .checkbox-label input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+    .option-tile:hover {
+      background-color: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .option-tile.is-checked {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .option-tile input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .option-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .option-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Extra Security Switch */
+    .extra-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background-color: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .extra-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .extra-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .extra-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .extra-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .page-footer {
+      margin-top: 18px;
+      padding: 0 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    .page-footer p {
       margin: 0;
     }
 
-    .checkbox-hint {
-      font-size: 12px;
-      color: #6b7280;
+    /* Focus rings */
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
-    .divider {
-      border: 0;
-      border-top: 1px solid #e5e7eb;
-      margin: 16px 0;
-    }
-
-    .security-footer {
-      margin-top: 14px;
-      font-size: 12.5px;
-      color: #6b7280;
-      line-height: 1.6;
-    }
-
-    @media (max-width: 560px) {
-      .password-row {
-        flex-wrap: wrap;
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 14px 36px;
       }
 
-      .password-input-wrap {
+      .workspace-card {
+        padding: 18px;
+      }
+
+      .page-header {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .output-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .legend-row {
+        margin-left: 0;
         flex-basis: 100%;
-      }
-
-      .password-row .btn {
-        flex: 1;
       }
 
       .options-grid {
         grid-template-columns: 1fr;
+      }
+
+      .btn,
+      .icon-btn,
+      .stepper-btn {
+        min-height: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
       }
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
-    <h1>安全的密码生成器</h1>
+  <main class="container">
+    <header class="page-header">
+      <div class="header-copy">
+        <h1 class="page-title">安全的密码生成器</h1>
+        <p class="page-subtitle">
+          纯本地浏览器密码学随机数生成，无任何网络请求或外部脚本；每次生成都会确保包含所有已选字符类型，并经过安全洗牌。
+        </p>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle-btn" aria-label="切换明暗主题">深色模式</button>
+    </header>
 
     <noscript>
       <div class="alert alert-danger">
-        <strong>等等：</strong>目前看起来你禁用了 JavaScript 功能。如果不启用它，这个工具就无法在本地生成密码。
+        <p><strong>无法运行：</strong>当前浏览器禁用了 JavaScript，本地密码生成器需要启用 JavaScript 才能工作。</p>
       </div>
     </noscript>
 
     <div class="alert alert-danger hidden" id="unsupported-browser-alert" role="alert">
       <p>
-        <strong>不支持的浏览器：</strong>当前浏览器缺少安全的随机数生成器（Web Crypto API <code>crypto.getRandomValues</code>），请升级到现代浏览器后使用。
-      </p>
-    </div>
-
-    <div class="alert alert-info" role="alert">
-      <p>
-        本工具完全在浏览器本地使用密码学安全随机数生成器（<code>crypto.getRandomValues</code>）运行，无任何外部脚本或网络请求。每次生成均会确保<strong>包含所有已勾选的字符类型</strong>，并经过随机洗牌以消除位置规律。
+        <strong>不支持的浏览器：</strong>当前浏览器缺少安全的随机数生成器（Web Crypto API），请升级到现代浏览器后使用。
       </p>
     </div>
 
@@ -325,73 +712,137 @@
       <p id="validation-message"></p>
     </div>
 
-    <div class="card">
-      <div class="form-group">
-        <label class="field-label" for="password-input">安全的密码:</label>
-        <div class="password-row">
-          <div class="password-input-wrap">
-            <input type="text" class="password-input" id="password-input" readonly aria-label="生成的安全密码">
-            <button type="button" class="toggle-visibility-btn" id="toggle-visibility-btn" aria-label="切换密码显示状态">隐藏</button>
-          </div>
-          <button class="btn btn-primary" id="copy-password-button" type="button">复制密码</button>
-          <button class="btn" id="generate-password-button" type="button">再生成另一个</button>
+    <section class="workspace-card" aria-label="密码生成工作区">
+      <!-- 1. Output Stage -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">生成的密码</h2>
+          <span class="section-hint" id="char-count-hint">20 位</span>
         </div>
 
-        <div class="strength-bar-wrap">
-          <div class="strength-meta">
-            <span id="strength-label">密码强度: 计算中...</span>
-            <span id="entropy-label"></span>
-          </div>
-          <div class="strength-track">
+        <div class="output-stage">
+          <div
+            class="password-display"
+            id="password-display"
+            tabindex="0"
+            role="textbox"
+            aria-readonly="true"
+            aria-label="生成的安全密码"
+          ></div>
+          <button type="button" class="icon-btn" id="toggle-visibility-btn" aria-label="隐藏或显示密码">隐藏</button>
+        </div>
+
+        <div class="output-actions">
+          <button type="button" class="btn btn-primary btn-fill" id="copy-password-button">复制密码</button>
+          <button type="button" class="btn" id="generate-password-button">再生成另一个</button>
+        </div>
+
+        <div class="strength-block">
+          <div class="strength-track" aria-hidden="true">
             <div class="strength-fill" id="strength-fill"></div>
           </div>
+          <div class="strength-meta">
+            <span class="strength-state" id="strength-label">强度：极强</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span id="entropy-label">熵值约 0 bits</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span id="pool-label">字符池 0 个</span>
+            <span class="legend-row" aria-hidden="true">
+              <span class="legend-letter">字母</span>
+              <span class="legend-digit">数字</span>
+              <span class="legend-symbol">符号</span>
+            </span>
+          </div>
         </div>
       </div>
 
-      <div class="form-group">
-        <label class="field-label" for="password-length">密码长度: <span id="length-display">20</span> 位</label>
-        <div class="length-controls">
-          <input type="range" class="length-slider" id="password-length-range" min="6" max="64" value="20" aria-label="密码长度滑块">
-          <select id="password-length" class="length-select" aria-label="密码长度选择"></select>
+      <!-- 2. Length Controls -->
+      <div class="section-block">
+        <div class="length-top">
+          <div>
+            <h2 class="section-title">密码长度：<span class="length-value" id="length-display">20</span> 位</h2>
+          </div>
+          <div class="preset-group" role="group" aria-label="常用长度快捷选择">
+            <button type="button" class="preset-btn" data-length="12">12</button>
+            <button type="button" class="preset-btn" data-length="16">16</button>
+            <button type="button" class="preset-btn is-active" data-length="20">20</button>
+            <button type="button" class="preset-btn" data-length="24">24</button>
+            <button type="button" class="preset-btn" data-length="32">32</button>
+          </div>
+        </div>
+
+        <div class="length-slider-row">
+          <button type="button" class="stepper-btn" id="length-dec-btn" aria-label="减少密码长度">−</button>
+          <input
+            type="range"
+            class="length-slider"
+            id="password-length-range"
+            min="6"
+            max="64"
+            value="20"
+            aria-label="密码长度滑块"
+          >
+          <button type="button" class="stepper-btn" id="length-inc-btn" aria-label="增加密码长度">+</button>
+          <select id="password-length" class="length-select" aria-label="精确选择密码长度"></select>
         </div>
       </div>
 
-      <hr class="divider">
+      <!-- 3. Character Sets -->
+      <div class="section-block" id="advancedOptions">
+        <div class="section-header">
+          <h2 class="section-title">包含字符类型</h2>
+          <span class="section-hint">每种已选类型至少出现 1 次</span>
+        </div>
 
-      <div class="form-group" id="advancedOptions">
-        <span class="field-label">字符类型（每种勾选类型至少包含 1 个字符）:</span>
         <div class="options-grid">
-          <label class="checkbox-label">
+          <label class="option-tile is-checked" id="tile-uppercase">
             <input type="checkbox" id="include-uppercase-chars-checkbox" checked>
-            <span>英文大写 <span class="checkbox-hint">(A-Z)</span></span>
+            <span class="option-text">
+              <span class="option-name">英文大写</span>
+              <span class="option-preview" id="preview-uppercase">ABCDEFGHJKMNPQRSTUVWXYZ</span>
+            </span>
           </label>
-          <label class="checkbox-label">
+
+          <label class="option-tile is-checked" id="tile-lowercase">
             <input type="checkbox" id="include-lowercase-chars-checkbox" checked>
-            <span>英文小写 <span class="checkbox-hint">(a-z)</span></span>
+            <span class="option-text">
+              <span class="option-name">英文小写</span>
+              <span class="option-preview" id="preview-lowercase">abcdefghjkmnpqrstuvwxyz</span>
+            </span>
           </label>
-          <label class="checkbox-label">
+
+          <label class="option-tile is-checked" id="tile-numbers">
             <input type="checkbox" id="include-numbers-checkbox" checked>
-            <span>阿拉伯数字 <span class="checkbox-hint">(0-9)</span></span>
+            <span class="option-text">
+              <span class="option-name">阿拉伯数字</span>
+              <span class="option-preview" id="preview-numbers">23456789</span>
+            </span>
           </label>
-          <label class="checkbox-label">
+
+          <label class="option-tile is-checked" id="tile-special">
             <input type="checkbox" id="include-special-chars-checkbox" checked>
-            <span>特殊符号 <span class="checkbox-hint">(_.!@#$%&amp;*?)</span></span>
+            <span class="option-text">
+              <span class="option-name">特殊符号</span>
+              <span class="option-preview" id="preview-special">_.!@#$%&amp;*?</span>
+            </span>
           </label>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label class="checkbox-label">
+        <label class="extra-row">
+          <span class="extra-copy">
+            <span class="extra-title">排除易混淆字符</span>
+            <span class="extra-desc">剔除视觉相似的字符（i, l, 1, I, L, o, 0, O），方便手动抄写或输入</span>
+          </span>
           <input type="checkbox" id="exclude-ambiguous-checkbox" checked>
-          <span>排除易混淆字符 <span class="checkbox-hint">(如 i, l, 1, I, L, o, 0, O)</span></span>
         </label>
       </div>
-    </div>
+    </section>
 
-    <div class="security-footer">
-      安全说明：采用 32 位无偏拒绝采样（Rejection Sampling）与 Fisher-Yates 安全洗牌算法，不使用 <code>Math.random()</code>；页面已配置严格内容安全策略（CSP），禁止对外发起任何网络连接。
-    </div>
-  </div>
+    <footer class="page-footer">
+      <p>算法：Web Crypto API · 32 位无偏拒绝采样 · Fisher-Yates 安全洗牌</p>
+      <p>快捷键：R 换一个 · C 复制密码</p>
+    </footer>
+  </main>
 
   <script>
     (function() {
@@ -407,6 +858,10 @@
         special: '_.!@#$%&*?'
       };
 
+      var currentPassword = '';
+      var isMasked = false;
+      var copyResetTimer = null;
+
       function getCrypto() {
         var cryptoObj = window.crypto || window.msCrypto;
         if (!cryptoObj || typeof cryptoObj.getRandomValues !== 'function') {
@@ -415,7 +870,7 @@
         return cryptoObj;
       }
 
-      // Unbiased cryptographically secure random integer in [0, maxExclusive - 1]
+      // Unbiased cryptographically secure integer in [0, maxExclusive - 1]
       function randomInt(maxExclusive) {
         if (!Number.isInteger(maxExclusive) || maxExclusive <= 0 || maxExclusive > 0x100000000) {
           throw new Error('Invalid random range.');
@@ -476,7 +931,7 @@
           chars.push(pool.charAt(randomInt(pool.length)));
         }
 
-        // Fill the remaining positions uniformly from the combined pool
+        // Fill remaining positions uniformly from the combined pool
         for (var j = pools.length; j < length; j++) {
           chars.push(combinedPool.charAt(randomInt(combinedPool.length)));
         }
@@ -490,32 +945,49 @@
         };
       }
 
-      var passwordInput = document.getElementById('password-input');
+      var passwordDisplay = document.getElementById('password-display');
+      var charCountHint = document.getElementById('char-count-hint');
       var lengthSelect = document.getElementById('password-length');
       var lengthRange = document.getElementById('password-length-range');
       var lengthDisplay = document.getElementById('length-display');
+      var lengthDecBtn = document.getElementById('length-dec-btn');
+      var lengthIncBtn = document.getElementById('length-inc-btn');
+      var presetBtns = document.querySelectorAll('.preset-btn');
       var uppercaseCb = document.getElementById('include-uppercase-chars-checkbox');
       var lowercaseCb = document.getElementById('include-lowercase-chars-checkbox');
       var numbersCb = document.getElementById('include-numbers-checkbox');
       var specialCb = document.getElementById('include-special-chars-checkbox');
       var excludeAmbiguousCb = document.getElementById('exclude-ambiguous-checkbox');
+      var previewUppercase = document.getElementById('preview-uppercase');
+      var previewLowercase = document.getElementById('preview-lowercase');
+      var previewNumbers = document.getElementById('preview-numbers');
       var generateBtn = document.getElementById('generate-password-button');
       var copyBtn = document.getElementById('copy-password-button');
       var toggleVisBtn = document.getElementById('toggle-visibility-btn');
+      var themeToggleBtn = document.getElementById('theme-toggle-btn');
       var unsupportedAlert = document.getElementById('unsupported-browser-alert');
       var validationAlert = document.getElementById('validation-alert');
       var validationMsg = document.getElementById('validation-message');
       var strengthLabel = document.getElementById('strength-label');
       var entropyLabel = document.getElementById('entropy-label');
+      var poolLabel = document.getElementById('pool-label');
       var strengthFill = document.getElementById('strength-fill');
 
-      var copyResetTimer = null;
+      function initTheme() {
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark ? 'dark' : 'light');
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeToggleBtn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+      }
 
       function initLengthSelect() {
         for (var len = 6; len <= 64; len++) {
           var opt = document.createElement('option');
           opt.value = String(len);
-          opt.textContent = String(len);
+          opt.textContent = String(len) + ' 位';
           if (len === 20) {
             opt.selected = true;
           }
@@ -534,12 +1006,73 @@
         };
       }
 
+      function updateCharsetUI() {
+        var exclude = excludeAmbiguousCb.checked;
+        previewUppercase.textContent = exclude ? CHARSETS.uppercaseClear : CHARSETS.uppercaseAll;
+        previewLowercase.textContent = exclude ? CHARSETS.lowercaseClear : CHARSETS.lowercaseAll;
+        previewNumbers.textContent = exclude ? CHARSETS.numbersClear : CHARSETS.numbersAll;
+
+        var pairs = [
+          [uppercaseCb, document.getElementById('tile-uppercase')],
+          [lowercaseCb, document.getElementById('tile-lowercase')],
+          [numbersCb, document.getElementById('tile-numbers')],
+          [specialCb, document.getElementById('tile-special')]
+        ];
+
+        for (var i = 0; i < pairs.length; i++) {
+          if (pairs[i][0].checked) {
+            pairs[i][1].classList.add('is-checked');
+          } else {
+            pairs[i][1].classList.remove('is-checked');
+          }
+        }
+      }
+
+      function renderPasswordDisplay() {
+        while (passwordDisplay.firstChild) {
+          passwordDisplay.removeChild(passwordDisplay.firstChild);
+        }
+
+        if (!currentPassword) {
+          passwordDisplay.classList.add('is-empty');
+          passwordDisplay.textContent = '请至少启用一种字符类型以生成密码';
+          charCountHint.textContent = '0 位';
+          return;
+        }
+
+        passwordDisplay.classList.remove('is-empty');
+        charCountHint.textContent = currentPassword.length + ' 位';
+
+        if (isMasked) {
+          var maskedSpan = document.createElement('span');
+          maskedSpan.className = 'tok-masked';
+          maskedSpan.textContent = new Array(currentPassword.length + 1).join('•');
+          passwordDisplay.appendChild(maskedSpan);
+          return;
+        }
+
+        for (var i = 0; i < currentPassword.length; i++) {
+          var ch = currentPassword.charAt(i);
+          var span = document.createElement('span');
+          if (ch >= '0' && ch <= '9') {
+            span.className = 'tok-digit';
+          } else if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
+            span.className = 'tok-letter';
+          } else {
+            span.className = 'tok-symbol';
+          }
+          span.textContent = ch;
+          passwordDisplay.appendChild(span);
+        }
+      }
+
       function updateStrengthUI(length, poolSize) {
         if (!poolSize || !length) {
-          strengthLabel.textContent = '密码强度: 无';
-          entropyLabel.textContent = '';
+          strengthLabel.textContent = '强度：无';
+          entropyLabel.textContent = '熵值约 0 bits';
+          poolLabel.textContent = '字符池 0 个';
           strengthFill.style.width = '0%';
-          strengthFill.style.backgroundColor = '#e5e7eb';
+          strengthFill.style.backgroundColor = 'var(--border)';
           return;
         }
 
@@ -549,13 +1082,13 @@
         var percent;
 
         if (entropyBits < 50) {
-          levelText = '较弱（建议增加长度或字符类型）';
+          levelText = '较弱';
           color = '#dc2626';
-          percent = 25;
+          percent = 24;
         } else if (entropyBits < 80) {
           levelText = '中等';
           color = '#d97706';
-          percent = 55;
+          percent = 54;
         } else if (entropyBits < 112) {
           levelText = '强';
           color = '#2563eb';
@@ -566,8 +1099,9 @@
           percent = 100;
         }
 
-        strengthLabel.textContent = '密码强度: ' + levelText;
-        entropyLabel.textContent = '熵值约 ' + entropyBits + ' bits（字符池 ' + poolSize + ' 个）';
+        strengthLabel.textContent = '强度：' + levelText;
+        entropyLabel.textContent = '熵值约 ' + entropyBits + ' bits';
+        poolLabel.textContent = '字符池 ' + poolSize + ' 个';
         strengthFill.style.width = percent + '%';
         strengthFill.style.backgroundColor = color;
       }
@@ -583,6 +1117,7 @@
       }
 
       function outputGeneratedPassword() {
+        updateCharsetUI();
         var options = getOptions();
         var result;
 
@@ -590,21 +1125,24 @@
           result = generatePassword(options);
         } catch (error) {
           unsupportedAlert.classList.remove('hidden');
-          passwordInput.value = '';
+          currentPassword = '';
+          renderPasswordDisplay();
           updateStrengthUI(0, 0);
           return;
         }
 
         if (result.password === '') {
-          passwordInput.value = '';
+          currentPassword = '';
+          renderPasswordDisplay();
           updateStrengthUI(0, 0);
           showValidationError('请至少勾选一种字符类型（英文大写、英文小写、阿拉伯数字或特殊符号）。');
           return;
         }
 
         clearValidationError();
-        passwordInput.value = result.password;
-        updateStrengthUI(result.password.length, result.poolSize);
+        currentPassword = result.password;
+        renderPasswordDisplay();
+        updateStrengthUI(currentPassword.length, result.poolSize);
       }
 
       function syncLength(newVal) {
@@ -612,6 +1150,16 @@
         lengthSelect.value = String(clamped);
         lengthRange.value = String(clamped);
         lengthDisplay.textContent = String(clamped);
+
+        for (var i = 0; i < presetBtns.length; i++) {
+          var presetVal = parseInt(presetBtns[i].getAttribute('data-length'), 10);
+          if (presetVal === clamped) {
+            presetBtns[i].classList.add('is-active');
+          } else {
+            presetBtns[i].classList.remove('is-active');
+          }
+        }
+
         outputGeneratedPassword();
       }
 
@@ -619,7 +1167,7 @@
         if (copyResetTimer) {
           clearTimeout(copyResetTimer);
         }
-        copyBtn.textContent = '已复制';
+        copyBtn.textContent = '已复制密码';
         copyBtn.classList.remove('btn-primary');
         copyBtn.classList.add('btn-success');
         copyResetTimer = setTimeout(function() {
@@ -629,52 +1177,63 @@
         }, 1800);
       }
 
-      function copyPassword() {
-        var value = passwordInput.value;
-        if (!value) {
-          return;
-        }
-
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(value).then(setCopySuccessState, function() {
-            fallbackCopy();
-          });
-        } else {
-          fallbackCopy();
-        }
-      }
-
-      function fallbackCopy() {
-        var prevType = passwordInput.type;
-        passwordInput.type = 'text';
-        passwordInput.focus();
-        passwordInput.select();
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
         try {
           if (document.execCommand('copy')) {
             setCopySuccessState();
           }
         } finally {
-          passwordInput.type = prevType;
+          document.body.removeChild(ta);
         }
+      }
+
+      function copyPassword() {
+        if (!currentPassword) {
+          return;
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(currentPassword).then(setCopySuccessState, function() {
+            fallbackCopy(currentPassword);
+          });
+        } else {
+          fallbackCopy(currentPassword);
+        }
+      }
+
+      function selectPasswordDisplay() {
+        if (!currentPassword || isMasked || !window.getSelection) {
+          return;
+        }
+        var selection = window.getSelection();
+        var range = document.createRange();
+        range.selectNodeContents(passwordDisplay);
+        selection.removeAllRanges();
+        selection.addRange(range);
       }
 
       function toggleVisibility() {
-        if (passwordInput.type === 'password') {
-          passwordInput.type = 'text';
-          toggleVisBtn.textContent = '隐藏';
-        } else {
-          passwordInput.type = 'password';
-          toggleVisBtn.textContent = '显示';
-        }
+        isMasked = !isMasked;
+        toggleVisBtn.textContent = isMasked ? '显示' : '隐藏';
+        renderPasswordDisplay();
       }
 
+      initTheme();
       initLengthSelect();
 
-      passwordInput.addEventListener('click', function() {
-        this.focus();
-        this.select();
+      themeToggleBtn.addEventListener('click', function() {
+        var current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
       });
 
+      passwordDisplay.addEventListener('click', selectPasswordDisplay);
       generateBtn.addEventListener('click', outputGeneratedPassword);
       copyBtn.addEventListener('click', copyPassword);
       toggleVisBtn.addEventListener('click', toggleVisibility);
@@ -685,11 +1244,40 @@
       lengthRange.addEventListener('input', function() {
         syncLength(this.value);
       });
+      lengthDecBtn.addEventListener('click', function() {
+        syncLength(parseInt(lengthSelect.value, 10) - 1);
+      });
+      lengthIncBtn.addEventListener('click', function() {
+        syncLength(parseInt(lengthSelect.value, 10) + 1);
+      });
+
+      for (var p = 0; p < presetBtns.length; p++) {
+        presetBtns[p].addEventListener('click', function() {
+          syncLength(this.getAttribute('data-length'));
+        });
+      }
 
       var checkboxes = [uppercaseCb, lowercaseCb, numbersCb, specialCb, excludeAmbiguousCb];
       for (var i = 0; i < checkboxes.length; i++) {
         checkboxes[i].addEventListener('change', outputGeneratedPassword);
       }
+
+      document.addEventListener('keydown', function(event) {
+        if (event.metaKey || event.ctrlKey || event.altKey) {
+          return;
+        }
+        var tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+          return;
+        }
+        if (event.key === 'r' || event.key === 'R') {
+          event.preventDefault();
+          outputGeneratedPassword();
+        } else if (event.key === 'c' || event.key === 'C') {
+          event.preventDefault();
+          copyPassword();
+        }
+      });
 
       outputGeneratedPassword();
     })();
